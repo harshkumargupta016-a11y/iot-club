@@ -53,3 +53,45 @@ If you modify formatting-sensitive files, also verify:
 ```bash
 pnpm format:check
 ```
+
+## 4. Git & PR Workflow (`protect-main`)
+
+With `protect-main` active on `main`, every change (from developers or AI agents) must go through a Pull Request:
+
+1. **Start every task on a fresh branch** (never work directly on `main` — direct pushes are rejected):
+   ```bash
+   git checkout main
+   git pull
+   git checkout -b feat/short-description   # or fix/..., chore/..., docs/...
+   ```
+2. **Code & verify locally before pushing:**
+   If anything in `packages/shared/src/` changed, rebuild `@iot-club/shared` first:
+   ```bash
+   pnpm --filter @iot-club/shared build
+   ```
+   Then run the full verification gate:
+   ```bash
+   pnpm -r typecheck && pnpm -r lint && pnpm -r test && pnpm -r build && npx knip
+   ```
+3. **Commit & push your branch** using Conventional Commits:
+   ```bash
+   git add <files>
+   git commit -m "feat(events): add something"
+   git push -u origin feat/short-description
+   ```
+4. **Open a PR & merge:**
+   - Open a PR into `main` (`.github/pull_request_template.md` auto-populates the checklist).
+   - Wait for **`Typecheck, Lint, Test & Build`** to pass (and Code Owner review if enabled).
+   - Click **Squash and merge** on GitHub and delete the merged remote branch.
+   - When `main` updates, `deploy_api` in `.github/workflows/ci.yml` triggers Render automatically (when `RENDER_DEPLOY_ENABLED=true`).
+5. **Sync local `main` & clean up:**
+   ```bash
+   git checkout main
+   git pull
+   git branch -d feat/short-description
+   ```
+
+### Parallel Agents & Devs
+
+- **One feature/fix = one branch:** Do not have two people or agents editing the same area on one branch.
+- **Coordinate high-contention files:** Keep PRs small when touching `apps/web/src/App.tsx`, `apps/web/src/components/layout/app-nav-config.ts`, `packages/shared/src/index.ts`, or `apps/api/src/app.ts`, and rebase onto `main` (`git fetch origin && git rebase origin/main`) if `main` moved ahead.
