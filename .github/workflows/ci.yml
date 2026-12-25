@@ -11,6 +11,9 @@ concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
+permissions:
+  contents: read
+
 jobs:
   verify:
     name: Typecheck, Lint, Test & Build
@@ -64,6 +67,7 @@ jobs:
     name: Trigger Render API Deploy
     if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.RENDER_DEPLOY_ENABLED == 'true'
     needs: verify
+    environment: production
     runs-on: ubuntu-latest
     steps:
       - name: Trigger Render Deploy Hook
