@@ -159,7 +159,7 @@ hackathonsRouter.post(
   requireAuth,
   requireRole("core", "admin"),
   validateRequest({ params: idParamSchema }),
-  imageUploadMiddleware.single("paymentQr"),
+  imageUploadMiddleware.single("qr"),
   asyncHandler(async (req, res) => {
     const auth = requireAuthContext(req);
     const params = req.params as ReturnType<typeof idParamSchema.parse>;
