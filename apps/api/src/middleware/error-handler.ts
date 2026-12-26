@@ -37,14 +37,19 @@ export function errorHandler(
     const maxLimitLabel = req.originalUrl.includes("/home-config/logo")
       ? "2MB"
       : `${Math.round(MAX_IMAGE_UPLOAD_BYTES / (1024 * 1024))}MB`;
+    let message = err.message || "Invalid file upload";
+    if (err.code === "LIMIT_FILE_SIZE") {
+      message = `Uploaded file exceeds ${maxLimitLabel} limit`;
+    } else if (err.code === "LIMIT_UNEXPECTED_FILE") {
+      message = err.field
+        ? `Unexpected upload field "${err.field}"`
+        : "Unexpected upload field";
+    }
     const body: ApiErrorResponse = {
       success: false,
       error: {
         code: ERROR_CODES.BAD_REQUEST,
-        message:
-          err.code === "LIMIT_FILE_SIZE"
-            ? `Uploaded file exceeds ${maxLimitLabel} limit`
-            : "Invalid file upload",
+        message,
         requestId,
       },
     };
